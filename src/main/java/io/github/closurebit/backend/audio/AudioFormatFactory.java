@@ -6,9 +6,9 @@ import javax.sound.sampled.AudioFormat;
 public final class AudioFormatFactory {
     private AudioFormatFactory() { }
 
-    public static AudioFormat voskFormat() {
+    public static AudioFormat voskFormat(float sampleRate) {
         return new AudioFormat(
-            16_000.0f,
+            sampleRate,
             16,
             1,
             true,

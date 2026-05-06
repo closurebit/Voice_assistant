@@ -1,10 +1,15 @@
 package io.github.closurebit.backend.stt;
 
+import org.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.vosk.Model;
 import org.vosk.Recognizer;
 
 
 public class VoskSpeechRecognizer implements SpeechRecognizer {
+    private static final Logger log = LoggerFactory.getLogger(VoskSpeechRecognizer.class);
+
     private Model model;
     private Recognizer recognizer;
 
@@ -12,6 +17,7 @@ public class VoskSpeechRecognizer implements SpeechRecognizer {
         try {
             Model model = new Model(modelPath);
             Recognizer recognizer = new Recognizer(model, sampleRate);
+            log.info("Vosk recognizer initialized: modelPath={}, sampleRate={}", modelPath, sampleRate);
             return new VoskSpeechRecognizer(model, recognizer);
         } catch (Exception e) {
             throw new IllegalStateException("Cannot create Vosk", e);
@@ -41,19 +47,19 @@ public class VoskSpeechRecognizer implements SpeechRecognizer {
     }
 
     @Override
+    public void reset() {
+        recognizer.reset();
+    }
+
+    @Override
     public void close() {
         recognizer.close();
         model.close();
+        log.info("Vosk recognizer closed");
     }
 
     public String extractText(String json) {
-        int textIndex = json.indexOf("\"text\"");
-        if (textIndex < 0)
-            return "";
-        
-        int colon = json.indexOf(':', textIndex);
-        int firstQuote = json.indexOf('"', colon + 1);
-        int secondQuote = json.indexOf('"', firstQuote + 1);
-        return json.substring(firstQuote + 1, secondQuote);
+        JSONObject object = new JSONObject(json);
+        return object.optString("text", "");
     }
 }

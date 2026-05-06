@@ -1,5 +1,8 @@
 package io.github.closurebit.backend.pipeline;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import io.github.closurebit.backend.audio.AudioCapture;
 import io.github.closurebit.backend.stt.RecognitionResult;
 import io.github.closurebit.backend.stt.SpeechRecognizer;
@@ -8,30 +11,39 @@ import io.github.closurebit.frontend.ConsoleTranscriptPrinter;
 
 
 public class RecognitionPipeline {
+    private static final Logger log = LoggerFactory.getLogger(RecognitionPipeline.class);
+
     private final AudioCapture audioCapture;
     private final WakeWordRecognizer wakeWordRecognizer;
     private final SpeechRecognizer commandRecognizer;
     private final ConsoleTranscriptPrinter printer;
+    private final long commandModeTimeoutMs;
+    private final int bufferSize;
 
+    private volatile boolean running = true;
     private AssistantState state = AssistantState.WAITING_WAKE_WORD;
     private long commandModeStartedAt = 0L;
-    private static final long commandModeTimeoutMs = 6000L;
+    
 
     public RecognitionPipeline(AudioCapture audioCapture,
                                WakeWordRecognizer wakeWordRecognizer,
-                               SpeechRecognizer commaRecognizer,
-                               ConsoleTranscriptPrinter printer) {
+                               SpeechRecognizer commandRecognizer,
+                               ConsoleTranscriptPrinter printer,
+                               long commandModeTimeoutMs,
+                               int bufferSize) {
         this.audioCapture = audioCapture;
         this.wakeWordRecognizer = wakeWordRecognizer;
-        this.commandRecognizer = commaRecognizer;
+        this.commandRecognizer = commandRecognizer;
         this.printer = printer;
+        this.commandModeTimeoutMs = commandModeTimeoutMs;
+        this.bufferSize = bufferSize;
     }
 
     public void run() {
         audioCapture.start();
-        byte[] buffer = new byte[4096];
+        byte[] buffer = new byte[bufferSize];
 
-        while(true) {
+        while(running) {
             int len = audioCapture.read(buffer);
             if (len <= 0)
                 continue;
@@ -42,6 +54,7 @@ public class RecognitionPipeline {
                     wakeWordRecognizer.reset();
                     state = AssistantState.LISTENING_COMMAND;
                     commandModeStartedAt = System.currentTimeMillis();
+                    log.info("Switched state to LISTENING_COMMAND");
                 }
                 continue;
             }
@@ -51,14 +64,32 @@ public class RecognitionPipeline {
                 if (result.isFinalResult()) {
                     printer.printFinal(result.getText());
                     state = AssistantState.WAITING_WAKE_WORD;
+                    log.info("Command recognizer, switched back to WAITING_WAKE_WORD");
                     continue;
                 }
 
                 printer.printPartial(result.getText());
 
-                if (System.currentTimeMillis() - commandModeStartedAt > commandModeTimeoutMs)
+                if (System.currentTimeMillis() - commandModeStartedAt > commandModeTimeoutMs) {
                     state = AssistantState.WAITING_WAKE_WORD;
+                    commandRecognizer.reset();
+                    log.info("Command timeout, switched back to WAITING_WAKE_WORD");
+                }
             }
+        }
+    }
+
+    public void stop() {
+        try {
+            running = false;
+            audioCapture.stop();
+            audioCapture.close();
+            wakeWordRecognizer.close();
+            commandRecognizer.close();
+
+            log.info("Recognition pipeline stopped");
+        } catch (Exception e) {
+            log.info("Recognition pipeline not stopped. ERROR", e);
         }
     }
 }

@@ -5,11 +5,15 @@ public class AppConfig {
     private final String modelPath;
     private final float sampleRate;
     private final String wakeWord;
+    private final long commandTimeoutMs;
+    private final int bufferSize;
 
-    public AppConfig(String modelPath, float sampleRate, String wakeWord) {
+    public AppConfig(String modelPath, float sampleRate, String wakeWord, long commandTimeoutMs, int bufferSize) {
         this.modelPath = modelPath;
         this.sampleRate = sampleRate;
         this.wakeWord = wakeWord;
+        this.commandTimeoutMs = commandTimeoutMs;
+        this.bufferSize = bufferSize;
     }
 
     public String getModelPath() {
@@ -24,7 +28,11 @@ public class AppConfig {
         return wakeWord;
     }
 
-    public static AppConfig defaultConfig() {
-        return new AppConfig("models/vosk-model-small-ru-0.22", 16_000.0f, "джарвис");
+    public long getCommandTimeoutMs() {
+        return commandTimeoutMs;
+    }
+
+    public int getBufferSize() {
+        return bufferSize;
     }
 }
