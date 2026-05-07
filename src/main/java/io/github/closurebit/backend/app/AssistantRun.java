@@ -15,16 +15,16 @@ public class AssistantRun {
     private static final Logger log = LoggerFactory.getLogger(AssistantRun.class);
     public static void main(String[] args) {
         AppConfig config = ConfigLoader.load();
-        AudioCapture AudioCapture = new JavaSoundAudioCapture(AudioFormatFactory.voskFormat(config.getSampleRate()));
-        WakeWordRecognizer wakeWordRecognizer = WakeWordRecognizer.create(config.getModelPath(), config.getSampleRate(), config.getWakeWord());
-        VoskSpeechRecognizer commandRecognizer = VoskSpeechRecognizer.create(config.getModelPath(), config.getSampleRate());
+        AudioCapture audioCapture = new JavaSoundAudioCapture(AudioFormatFactory.voskFormat(config.sampleRate()));
+        WakeWordRecognizer wakeWordRecognizer = WakeWordRecognizer.create(config.modelPath(), config.sampleRate(), config.wakeWord());
+        VoskSpeechRecognizer commandRecognizer = VoskSpeechRecognizer.create(config.modelPath(), config.sampleRate());
 
-        RecognitionPipeline pipeline = new RecognitionPipeline(AudioCapture,
+        RecognitionPipeline pipeline = new RecognitionPipeline(audioCapture,
                                                                wakeWordRecognizer,
                                                                commandRecognizer,
                                                                new ConsoleTranscriptPrinter(),
-                                                               config.getCommandTimeoutMs(),
-                                                               config.getBufferSize()
+                                                               config.commandTimeoutMs(),
+                                                               config.bufferSize()
         );
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
@@ -35,7 +35,7 @@ public class AssistantRun {
         try {
             pipeline.run();
         } catch (Exception e) {
-            log.info("Application error", e);
+            log.error("Application error", e);
             pipeline.stop();
         }       
     }

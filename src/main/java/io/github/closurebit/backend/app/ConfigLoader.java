@@ -25,9 +25,9 @@ public final class ConfigLoader {
         }
 
         String modelPath = properties.getProperty("app.model-path");
-        float sampleRate = Float.parseFloat(properties.getProperty("app.sample-rate", "16_000"));
+        float sampleRate = Float.parseFloat(properties.getProperty("app.sample-rate", "16000"));
         String wakeWord = properties.getProperty("app.wake-word");
-        long commandTimeoutMs = Long.parseLong(properties.getProperty("app.command-timeout-ms", "6_000"));
+        long commandTimeoutMs = Long.parseLong(properties.getProperty("app.command-timeout-ms", "6000"));
         int bufferSize = Integer.parseInt(properties.getProperty("app.buffer-size", "4096"));
 
         if (modelPath == null || modelPath.isBlank()) {

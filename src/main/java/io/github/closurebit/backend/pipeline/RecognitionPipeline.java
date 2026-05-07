@@ -2,7 +2,6 @@ package io.github.closurebit.backend.pipeline;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import io.github.closurebit.backend.audio.AudioCapture;
 import io.github.closurebit.backend.stt.RecognitionResult;
 import io.github.closurebit.backend.stt.SpeechRecognizer;
@@ -52,6 +51,7 @@ public class RecognitionPipeline {
                 if (wakeWordRecognizer.accept(buffer, len)) {
                     printer.printWakeWordDetected();
                     wakeWordRecognizer.reset();
+                    commandRecognizer.reset();
                     state = AssistantState.LISTENING_COMMAND;
                     commandModeStartedAt = System.currentTimeMillis();
                     log.info("Switched state to LISTENING_COMMAND");
@@ -63,6 +63,7 @@ public class RecognitionPipeline {
                 RecognitionResult result = commandRecognizer.accept(buffer, len);
                 if (result.isFinalResult()) {
                     printer.printFinal(result.getText());
+                    commandRecognizer.reset();
                     state = AssistantState.WAITING_WAKE_WORD;
                     log.info("Command recognizer, switched back to WAITING_WAKE_WORD");
                     continue;
@@ -89,7 +90,7 @@ public class RecognitionPipeline {
 
             log.info("Recognition pipeline stopped");
         } catch (Exception e) {
-            log.info("Recognition pipeline not stopped. ERROR", e);
+            log.error("Recognition pipeline not stopped", e);
         }
     }
 }
