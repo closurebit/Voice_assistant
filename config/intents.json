@@ -1,0 +1,32 @@
+[
+  {
+    "id": "lights_on",
+    "name": "Turn lights on",
+    "phrases": [
+      "включи свет",
+      "включи лампу",
+      "сделай свет ярче"
+    ],
+    "action": "lights_on"
+  },
+  {
+    "id": "lights_off",
+    "name": "Turn lights off",
+    "phrases": [
+      "выключи свет",
+      "погаси лампу",
+      "сделай темнее"
+    ],
+    "action": "lights_off"
+  },
+  {
+    "id": "time_now",
+    "name": "What time is it",
+    "phrases": [
+      "который час",
+      "скажи время",
+      "сколько сейчас времени"
+    ],
+    "action": "time_now"
+  }
+]

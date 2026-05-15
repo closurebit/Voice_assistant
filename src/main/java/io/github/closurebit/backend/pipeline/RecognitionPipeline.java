@@ -3,6 +3,9 @@ package io.github.closurebit.backend.pipeline;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import io.github.closurebit.backend.audio.AudioCapture;
+import io.github.closurebit.backend.intent.CommandRouter;
+import io.github.closurebit.backend.intent.IntentMatch;
+import io.github.closurebit.backend.intent.IntentMatcher;
 import io.github.closurebit.backend.stt.RecognitionResult;
 import io.github.closurebit.backend.stt.SpeechRecognizer;
 import io.github.closurebit.backend.stt.WakeWordRecognizer;
@@ -16,6 +19,8 @@ public class RecognitionPipeline {
     private final WakeWordRecognizer wakeWordRecognizer;
     private final SpeechRecognizer commandRecognizer;
     private final ConsoleTranscriptPrinter printer;
+    private final IntentMatcher intentMatcher;
+    private final CommandRouter commandRouter;
     private final long commandModeTimeoutMs;
     private final int bufferSize;
 
@@ -28,12 +33,17 @@ public class RecognitionPipeline {
                                WakeWordRecognizer wakeWordRecognizer,
                                SpeechRecognizer commandRecognizer,
                                ConsoleTranscriptPrinter printer,
+                               IntentMatcher intentMatcher,
+                               CommandRouter commandRouter,
                                long commandModeTimeoutMs,
-                               int bufferSize) {
+                               int bufferSize
+    ) {
         this.audioCapture = audioCapture;
         this.wakeWordRecognizer = wakeWordRecognizer;
         this.commandRecognizer = commandRecognizer;
         this.printer = printer;
+        this.intentMatcher = intentMatcher;
+        this.commandRouter = commandRouter;
         this.commandModeTimeoutMs = commandModeTimeoutMs;
         this.bufferSize = bufferSize;
     }
@@ -61,19 +71,25 @@ public class RecognitionPipeline {
 
             if (state == AssistantState.LISTENING_COMMAND) {
                 RecognitionResult result = commandRecognizer.accept(buffer, len);
+
+                if (!result.getText().isBlank())
+                    printer.printPartial(result.getText());
+
                 if (result.isFinalResult()) {
                     printer.printFinal(result.getText());
+
+                    IntentMatch match = intentMatcher.match(result.getText());
+                    commandRouter.execute(match);
+
                     commandRecognizer.reset();
                     state = AssistantState.WAITING_WAKE_WORD;
                     log.info("Command recognizer, switched back to WAITING_WAKE_WORD");
                     continue;
                 }
 
-                printer.printPartial(result.getText());
-
                 if (System.currentTimeMillis() - commandModeStartedAt > commandModeTimeoutMs) {
-                    state = AssistantState.WAITING_WAKE_WORD;
                     commandRecognizer.reset();
+                    state = AssistantState.WAITING_WAKE_WORD;
                     log.info("Command timeout, switched back to WAITING_WAKE_WORD");
                 }
             }
@@ -87,7 +103,6 @@ public class RecognitionPipeline {
             audioCapture.close();
             wakeWordRecognizer.close();
             commandRecognizer.close();
-
             log.info("Recognition pipeline stopped");
         } catch (Exception e) {
             log.error("Recognition pipeline not stopped", e);

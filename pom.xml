@@ -12,8 +12,11 @@
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <vosk.version>0.3.45</vosk.version>
+        <onnxruntime.version>1.20.0</onnxruntime.version>
+        <tokenizers.version>0.34.0</tokenizers.version>
         <maven-shade-plugin.version>3.5.3</maven-shade-plugin.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
@@ -21,14 +24,27 @@
         <slf4j.version>2.0.13</slf4j.version>
         <logback.version>1.5.6</logback.version>
         <json.version>20231013</json.version>
+        <jackson.version>2.21.2</jackson.version>
         <jsoup.version>1.16.1</jsoup.version>
     </properties>
 
     <dependencies>
         <dependency>
-            <groupId>com.alphacephei</groupId>
+            <groupId>com.alphacephei</groupId> 
             <artifactId>vosk</artifactId>
             <version>${vosk.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.microsoft.onnxruntime</groupId>
+            <artifactId>onnxruntime</artifactId>
+            <version>${onnxruntime.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>ai.djl.huggingface</groupId>
+            <artifactId>tokenizers</artifactId>
+            <version>${tokenizers.version}</version>
         </dependency>
 
         <dependency>
@@ -47,6 +63,12 @@
             <groupId>org.json</groupId>
             <artifactId>json</artifactId>
             <version>${json.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
         </dependency>
         
         <dependency>

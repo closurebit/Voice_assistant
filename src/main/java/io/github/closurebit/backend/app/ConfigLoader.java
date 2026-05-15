@@ -24,16 +24,39 @@ public final class ConfigLoader {
             throw new IllegalStateException("Cannot load application.properties", e);
         }
 
-        String modelPath = properties.getProperty("app.model-path");
-        float sampleRate = Float.parseFloat(properties.getProperty("app.sample-rate", "16000"));
-        String wakeWord = properties.getProperty("app.wake-word");
-        long commandTimeoutMs = Long.parseLong(properties.getProperty("app.command-timeout-ms", "6000"));
-        int bufferSize = Integer.parseInt(properties.getProperty("app.buffer-size", "4096"));
+        String modelPath = required(properties, "app.model-path");
+        float sampleRate = Float.parseFloat(required(properties, "app.sample-rate"));
+        String wakeWord = required(properties, "app.wake-word");
+        long commandTimeoutMs = Long.parseLong(required(properties, "app.command-timeout-ms"));
+        int bufferSize = Integer.parseInt(required(properties, "app.buffer-size"));
+        double intentThreshold = Double.parseDouble(required(properties, "app.intent-threshold"));
+        double intentMargin = Double.parseDouble(required(properties, "app.intent-margin"));
+        String embeddingModelPath = required(properties, "app.embedding-model-path");
+        String embeddingTokenizerPath = required(properties, "app.embedding-tokenizer-path");
+        String intentsPath = required(properties, "app.intents-path");
+        int maxTokens = Integer.parseInt(required(properties, "app.max-tokens"));
+        double wakeWordThreshold = Double.parseDouble(required(properties, "app.wake-word-threshold"));
 
-        if (modelPath == null || modelPath.isBlank()) {
-            throw new IllegalStateException("app.model-path is missing in application.properties");
-        }
+        return new AppConfig(
+            modelPath,
+            sampleRate,
+            wakeWord,
+            commandTimeoutMs,
+            bufferSize,
+            intentThreshold,
+            intentMargin,
+            embeddingModelPath,
+            embeddingTokenizerPath,
+            intentsPath,
+            maxTokens,
+            wakeWordThreshold
+        );
+    }
 
-        return new AppConfig(modelPath, sampleRate, wakeWord, commandTimeoutMs, bufferSize);
+    private static String required(Properties properties, String key) {
+        String value = properties.getProperty(key);
+        if (value == null || value.isBlank())
+            throw new IllegalStateException(key + " is missing in application.properties");
+        return value.trim();
     }
 }
