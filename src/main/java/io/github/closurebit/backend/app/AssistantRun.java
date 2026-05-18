@@ -6,6 +6,8 @@ import org.slf4j.LoggerFactory;
 import io.github.closurebit.backend.audio.AudioCapture;
 import io.github.closurebit.backend.audio.AudioFormatFactory;
 import io.github.closurebit.backend.audio.JavaSoundAudioCapture;
+import io.github.closurebit.backend.config.AppConfig;
+import io.github.closurebit.backend.config.ConfigLoader;
 import io.github.closurebit.backend.embedding.EmbeddingService;
 import io.github.closurebit.backend.embedding.OnnxEmbeddingService;
 import io.github.closurebit.backend.intent.CommandRouter;

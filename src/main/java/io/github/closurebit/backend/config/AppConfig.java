@@ -1,4 +1,4 @@
-package io.github.closurebit.backend.app;
+package io.github.closurebit.backend.config;
 
 
 public record AppConfig (

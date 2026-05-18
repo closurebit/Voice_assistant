@@ -2,6 +2,8 @@ package io.github.closurebit.backend.intent;
 
 import java.util.List;
 import java.util.Objects;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public final class Intent {
     private final String id;
@@ -9,7 +11,12 @@ public final class Intent {
     private final List<String> phrases;
     private final String action;
 
-    public Intent(String id, String name, List<String> phrases, String action) {
+    @JsonCreator
+    public Intent(@JsonProperty("id") String id,
+                  @JsonProperty("name") String name,
+                  @JsonProperty("phrases") List<String> phrases,
+                  @JsonProperty("action") String action
+    ) {
         this.id = id;
         this.name = name;
         this.phrases = (phrases == null) ? List.of() : List.copyOf(phrases);

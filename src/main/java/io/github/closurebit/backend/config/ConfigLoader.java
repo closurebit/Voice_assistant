@@ -1,4 +1,4 @@
-package io.github.closurebit.backend.app;
+package io.github.closurebit.backend.config;
 
 import java.io.IOException;
 import java.io.InputStream;

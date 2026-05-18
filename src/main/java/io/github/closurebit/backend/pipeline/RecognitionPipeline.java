@@ -1,5 +1,9 @@
 package io.github.closurebit.backend.pipeline;
 
+import java.io.ByteArrayInputStream;
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import io.github.closurebit.backend.audio.AudioCapture;
@@ -27,8 +31,11 @@ public class RecognitionPipeline {
     private volatile boolean running = true;
     private AssistantState state = AssistantState.WAITING_WAKE_WORD;
     private long commandModeStartedAt = 0L;
-    
 
+    private static final AudioFormat VOSK_FORMAT = new AudioFormat(
+        16000.0f, 16, 1, true, false
+    );
+    
     public RecognitionPipeline(AudioCapture audioCapture,
                                WakeWordRecognizer wakeWordRecognizer,
                                SpeechRecognizer commandRecognizer,
@@ -48,8 +55,41 @@ public class RecognitionPipeline {
         this.bufferSize = bufferSize;
     }
 
+    private byte[] resampleIfNeeded(byte[] input, AudioFormat sourceFormat) {
+        if (Math.abs(sourceFormat.getSampleRate() - VOSK_FORMAT.getSampleRate()) < 0.01) {
+            return input;
+        }
+
+        log.debug("Resampling started {} -> {}", sourceFormat.getSampleRate(),
+                  VOSK_FORMAT.getSampleRate());
+
+        try {
+            ByteArrayInputStream bais = new ByteArrayInputStream(input);
+            AudioInputStream sourceStream = new AudioInputStream(bais, sourceFormat,
+                input.length / sourceFormat.getFrameSize()
+            );
+
+            AudioInputStream resampledStream = AudioSystem.getAudioInputStream(VOSK_FORMAT, sourceStream);
+
+            byte[] resampledData = resampledStream.readAllBytes();
+
+            log.trace("Resampling is completed. It was {} bytes, it became {} bytes",
+                      input.length, resampledData.length
+            );
+            
+            return resampledData;
+        } catch (Exception e) {
+            log.error("Error when resampling audio: {}", e.getMessage(), e);
+            return input;
+        }
+    }
+
     public void run() {
         audioCapture.start();
+        AudioFormat sourceFormat = audioCapture.getAudioFormat();
+        log.info("The actual audio stream format: {}", sourceFormat);
+        log.info("Target format for Vosk: {}", VOSK_FORMAT);
+
         byte[] buffer = new byte[bufferSize];
 
         while(running) {
@@ -57,8 +97,23 @@ public class RecognitionPipeline {
             if (len <= 0)
                 continue;
 
+            // resampling
+            byte[] dataToProcess;
+            int dataLen;
+            if (Math.abs(sourceFormat.getSampleRate() - VOSK_FORMAT.getSampleRate())
+                > 0.01)
+            {
+                byte[] actualData = new byte[len];
+                System.arraycopy(buffer, 0, actualData, 0, len);
+                dataToProcess = resampleIfNeeded(actualData, sourceFormat);  
+                dataLen = dataToProcess.length;  
+            } else {
+                dataToProcess = buffer;
+                dataLen = len;
+            }
+
             if (state == AssistantState.WAITING_WAKE_WORD) {
-                if (wakeWordRecognizer.accept(buffer, len)) {
+                if (wakeWordRecognizer.accept(dataToProcess, dataLen)) {
                     printer.printWakeWordDetected();
                     wakeWordRecognizer.reset();
                     commandRecognizer.reset();
@@ -70,7 +125,7 @@ public class RecognitionPipeline {
             }
 
             if (state == AssistantState.LISTENING_COMMAND) {
-                RecognitionResult result = commandRecognizer.accept(buffer, len);
+                RecognitionResult result = commandRecognizer.accept(dataToProcess, dataLen);
 
                 if (!result.getText().isBlank())
                     printer.printPartial(result.getText());
