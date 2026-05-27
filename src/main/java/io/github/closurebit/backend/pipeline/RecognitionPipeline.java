@@ -7,7 +7,7 @@ import javax.sound.sampled.AudioSystem;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import io.github.closurebit.backend.audio.AudioCapture;
-import io.github.closurebit.backend.intent.CommandRouter;
+import io.github.closurebit.backend.commands.CommandRouter;
 import io.github.closurebit.backend.intent.IntentMatch;
 import io.github.closurebit.backend.intent.IntentMatcher;
 import io.github.closurebit.backend.stt.RecognitionResult;
@@ -35,6 +35,8 @@ public class RecognitionPipeline {
     private static final AudioFormat VOSK_FORMAT = new AudioFormat(
         16000.0f, 16, 1, true, false
     );
+
+    private IntentMatch pendingMusicIntent = null;
     
     public RecognitionPipeline(AudioCapture audioCapture,
                                WakeWordRecognizer wakeWordRecognizer,
@@ -120,11 +122,14 @@ public class RecognitionPipeline {
                     state = AssistantState.LISTENING_COMMAND;
                     commandModeStartedAt = System.currentTimeMillis();
                     log.info("Switched state to LISTENING_COMMAND");
+
+                    if (commandRouter != null && commandRouter.getTtsAdapter() != null)
+                        commandRouter.getTtsAdapter().speakWakeWordConfirmed();
                 }
                 continue;
             }
 
-            if (state == AssistantState.LISTENING_COMMAND) {
+            else if (state == AssistantState.LISTENING_COMMAND) {
                 RecognitionResult result = commandRecognizer.accept(dataToProcess, dataLen);
 
                 if (!result.getText().isBlank())
@@ -134,6 +139,21 @@ public class RecognitionPipeline {
                     printer.printFinal(result.getText());
 
                     IntentMatch match = intentMatcher.match(result.getText());
+
+                    if (match != null && "play_music".equals(match.intent().action())) {
+                        pendingMusicIntent = match;
+                        state = AssistantState.WAITING_TRACK_NAME;
+                        commandModeStartedAt = System.currentTimeMillis();
+                        printer.printMusicPrompt();
+
+                        if (commandRouter.getTtsAdapter() != null) 
+                            commandRouter.getTtsAdapter().speakMusicPrompt();
+
+                        log.info("Switched to WAITING_TRACK_NAME state");
+                        commandRecognizer.reset();
+                        continue;
+                    }
+
                     commandRouter.execute(match);
 
                     commandRecognizer.reset();
@@ -146,6 +166,38 @@ public class RecognitionPipeline {
                     commandRecognizer.reset();
                     state = AssistantState.WAITING_WAKE_WORD;
                     log.info("Command timeout, switched back to WAITING_WAKE_WORD");
+                }
+            }
+
+            else if (state == AssistantState.WAITING_TRACK_NAME) {
+                RecognitionResult result = commandRecognizer.accept(dataToProcess, dataLen);
+
+                if (!result.getText().isBlank())
+                    printer.printPartial("[track] " + result.getText());
+
+                if (result.isFinalResult()) {
+                    String trackName = result.getText();
+                    printer.printTrackName(trackName);
+
+                    commandRouter.loadTrackNameForPlayMusic(trackName);
+
+                    if (pendingMusicIntent != null) {
+                        log.info("Executing play_music command with track: {}", trackName);
+                        commandRouter.execute(pendingMusicIntent);
+                        pendingMusicIntent = null;
+                    } else {
+                        log.warn("No pending music intent found, but track name was captured");
+                    }
+
+                    commandRecognizer.reset();
+                    state = AssistantState.WAITING_WAKE_WORD;
+                    log.info("Track played, back to WAITING_WAKE_WORD");
+                    continue;
+                }
+                if (System.currentTimeMillis() - commandModeStartedAt > commandModeTimeoutMs) {
+                    commandRecognizer.reset();
+                    state = AssistantState.WAITING_WAKE_WORD;
+                    log.info("Track name timeout");
                 }
             }
         }

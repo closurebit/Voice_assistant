@@ -28,6 +28,8 @@
         <jackson.version>2.21.2</jackson.version>
         <jsoup.version>1.16.1</jsoup.version>
         <clover.version>4.5.2</clover.version>
+        <piper-jni.version>1.2.0-a0f09cd</piper-jni.version>
+        <spotbugs-annotations.version>4.9.8</spotbugs-annotations.version>
     </properties>
 
     <dependencies>
@@ -83,6 +85,19 @@
             <groupId>org.jsoup</groupId>
             <artifactId>jsoup</artifactId>
             <version>${jsoup.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>io.github.givimad</groupId>
+            <artifactId>piper-jni</artifactId>
+            <version>${piper-jni.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.github.spotbugs</groupId>
+            <artifactId>spotbugs-annotations</artifactId>
+            <version>${spotbugs-annotations.version}</version>
+            <scope>provided</scope>
         </dependency>
     </dependencies>
 
@@ -184,5 +199,5 @@
             </plugin>
         </plugins>
     </build>
-    
+
 </project>

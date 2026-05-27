@@ -13,5 +13,15 @@ public record AppConfig (
     String embeddingTokenizerPath,
     String intentsPath,
     int maxTokens,
-    double wakeWordThreshold
+    double wakeWordThreshold,
+    String browserCommand,
+    long musicCacheTtlMinutes,
+    String musicFolderPath,
+    double similarityThreshold,
+    String ttsModelPath,
+    String ttsTokenizerPath,
+    boolean ttsEnabled,
+    boolean ttsGreetingEnabled,
+    float ttsSpeed,
+    String ttsResponsesPath
 ) {}

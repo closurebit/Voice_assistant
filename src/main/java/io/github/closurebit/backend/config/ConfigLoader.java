@@ -36,6 +36,16 @@ public final class ConfigLoader {
         String intentsPath = required(properties, "app.intents-path");
         int maxTokens = Integer.parseInt(required(properties, "app.max-tokens"));
         double wakeWordThreshold = Double.parseDouble(required(properties, "app.wake-word-threshold"));
+        String browserCommand = required(properties, "app.browser-command");
+        long musicCacheTtlMinutes = Long.parseLong(required(properties, "app.music-cache-ttl-minutes"));
+        String musicFolderPath = required(properties, "app.music-folder-path");
+        double similarityThreshold = Double.parseDouble(required(properties, "app.similarity-threshold"));
+        String ttsModelPath = required(properties, "app.tts-model-path");
+        String ttsTokenizerPath = required(properties, "app.tts-tokenizer-path");
+        boolean ttsEnabled = Boolean.parseBoolean(properties.getProperty("app.tts-enabled", "true"));
+        boolean ttsGreetingEnabled = Boolean.parseBoolean(properties.getProperty("app.tts-greeting-enabled", "true"));
+        float ttsSpeed = Float.parseFloat(properties.getProperty("app.tts-speed", "1.0"));
+        String ttsResponsesPath = properties.getProperty("app.tts-responses-path");
 
         return new AppConfig(
             modelPath,
@@ -49,7 +59,17 @@ public final class ConfigLoader {
             embeddingTokenizerPath,
             intentsPath,
             maxTokens,
-            wakeWordThreshold
+            wakeWordThreshold,
+            browserCommand,
+            musicCacheTtlMinutes,
+            musicFolderPath,
+            similarityThreshold,
+            ttsModelPath,
+            ttsTokenizerPath,
+            ttsEnabled,
+            ttsGreetingEnabled,
+            ttsSpeed,
+            ttsResponsesPath
         );
     }
 

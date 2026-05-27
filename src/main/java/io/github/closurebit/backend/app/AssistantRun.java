@@ -6,24 +6,30 @@ import org.slf4j.LoggerFactory;
 import io.github.closurebit.backend.audio.AudioCapture;
 import io.github.closurebit.backend.audio.AudioFormatFactory;
 import io.github.closurebit.backend.audio.JavaSoundAudioCapture;
+import io.github.closurebit.backend.cache.MusicSearchCache;
+import io.github.closurebit.backend.commands.CommandRouter;
 import io.github.closurebit.backend.config.AppConfig;
 import io.github.closurebit.backend.config.ConfigLoader;
 import io.github.closurebit.backend.embedding.EmbeddingService;
 import io.github.closurebit.backend.embedding.OnnxEmbeddingService;
-import io.github.closurebit.backend.intent.CommandRouter;
 import io.github.closurebit.backend.intent.Intent;
 import io.github.closurebit.backend.intent.IntentMatcher;
 import io.github.closurebit.backend.intent.IntentRepository;
 import io.github.closurebit.backend.pipeline.RecognitionPipeline;
 import io.github.closurebit.backend.stt.VoskSpeechRecognizer;
 import io.github.closurebit.backend.stt.WakeWordRecognizer;
+import io.github.closurebit.backend.tts.AssistantTtsAdapter;
+import io.github.closurebit.backend.tts.PiperJniTtsService;
+import io.github.closurebit.backend.tts.TextToSpeech;
 import io.github.closurebit.frontend.ConsoleTranscriptPrinter;
 
 
 public class AssistantRun {
     private static final Logger log = LoggerFactory.getLogger(AssistantRun.class);
+
     public static void main(String[] args) {
         AppConfig config = ConfigLoader.load();
+        MusicSearchCache.init(config.musicCacheTtlMinutes());
         AudioCapture audioCapture = new JavaSoundAudioCapture(AudioFormatFactory.voskFormat(config.sampleRate()));
 
         EmbeddingService embeddingService = OnnxEmbeddingService.create(config.embeddingModelPath(),
@@ -41,7 +47,31 @@ public class AssistantRun {
         IntentRepository intentRepository = new IntentRepository();
         List<Intent> intents = intentRepository.load(config.intentsPath());
         IntentMatcher intentMatcher = new IntentMatcher(embeddingService, intents, config.intentThreshold(), config.intentMargin());
-        CommandRouter commandRouter = new CommandRouter();
+        CommandRouter commandRouter = new CommandRouter(config);
+        commandRouter.loadEmbeddingServiceForMusicCommand(embeddingService);
+
+        TextToSpeech tts = new PiperJniTtsService(
+            config.ttsModelPath(),
+             config.ttsTokenizerPath()
+        );
+
+        AssistantTtsAdapter ttsAdapter = new AssistantTtsAdapter(
+            tts, 
+            config.ttsEnabled(),
+            config.ttsGreetingEnabled(), 
+            config.ttsResponsesPath()
+        );
+
+        if (config.ttsEnabled() && config.ttsGreetingEnabled()) {
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            ttsAdapter.speakGreeting();
+        }
+
+        commandRouter.loadTtsAdapter(ttsAdapter);
 
         RecognitionPipeline pipeline = new RecognitionPipeline(audioCapture,
                                                                wakeWordRecognizer,

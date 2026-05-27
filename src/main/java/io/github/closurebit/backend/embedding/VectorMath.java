@@ -10,7 +10,6 @@ public class VectorMath {
 
         double norm = 0.0;
 
-        // Считаем длину вектора (Евклидова норма)
         for (double v : vector)
             norm += v * v;
 
