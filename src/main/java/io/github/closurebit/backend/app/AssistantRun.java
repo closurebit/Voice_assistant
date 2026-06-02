@@ -22,19 +22,57 @@ import io.github.closurebit.backend.tts.AssistantTtsAdapter;
 import io.github.closurebit.backend.tts.PiperJniTtsService;
 import io.github.closurebit.backend.tts.TextToSpeech;
 import io.github.closurebit.frontend.ConsoleTranscriptPrinter;
+import io.github.closurebit.frontend.javafx.ConfigManager;
 
 
 public class AssistantRun {
     private static final Logger log = LoggerFactory.getLogger(AssistantRun.class);
 
+    private static RecognitionPipeline pipeline;
+
     public static void main(String[] args) {
-        AppConfig config = ConfigLoader.load();
+        AppConfig baseConfig = ConfigLoader.load();
+
+        ConfigManager cfgManager = ConfigManager.getInstance();
+
+        String wakeWord = cfgManager.getWakeWord();
+        String modelPath = cfgManager.getVoskModelPath();
+        String ttsModelPath = cfgManager.getTtsModelPath();
+        String ttsTokenizerPath = cfgManager.getTtsTokenizerPath();
+        String ttsResponsesPath = cfgManager.getTtsResponsesPath();
+        String intentsPath = cfgManager.getIntentsPath();
+
+        AppConfig config = new AppConfig(
+            modelPath,
+            baseConfig.sampleRate(),
+            wakeWord,
+            Long.parseLong(cfgManager.getCommandTimeoutMs()),
+            baseConfig.bufferSize(),
+            baseConfig.intentThreshold(),
+            baseConfig.intentMargin(),
+            baseConfig.embeddingModelPath(),
+            baseConfig.embeddingTokenizerPath(),
+            intentsPath,
+            baseConfig.maxTokens(),
+            baseConfig.wakeWordThreshold(),
+            cfgManager.getBrowserCommand(),
+            baseConfig.musicCacheTtlMinutes(),
+            cfgManager.getMusicFolderPath(),
+            baseConfig.similarityThreshold(),
+            ttsModelPath,
+            ttsTokenizerPath,
+            cfgManager.isTtsEnabled(),
+            cfgManager.isTtsGreetingEnabled(),
+            baseConfig.ttsSpeed(),
+            ttsResponsesPath
+        );
+
         MusicSearchCache.init(config.musicCacheTtlMinutes());
         AudioCapture audioCapture = new JavaSoundAudioCapture(AudioFormatFactory.voskFormat(config.sampleRate()));
 
         EmbeddingService embeddingService = OnnxEmbeddingService.create(config.embeddingModelPath(),
-                                                                        config.embeddingTokenizerPath(),
-                                                                        config.maxTokens()
+                                                                          config.embeddingTokenizerPath(),
+                                                                          config.maxTokens()
         );
         WakeWordRecognizer wakeWordRecognizer = WakeWordRecognizer.create(config.modelPath(),
                                                                           config.sampleRate(),
@@ -52,7 +90,7 @@ public class AssistantRun {
 
         TextToSpeech tts = new PiperJniTtsService(
             config.ttsModelPath(),
-             config.ttsTokenizerPath()
+            config.ttsTokenizerPath()
         );
 
         AssistantTtsAdapter ttsAdapter = new AssistantTtsAdapter(
@@ -73,14 +111,14 @@ public class AssistantRun {
 
         commandRouter.loadTtsAdapter(ttsAdapter);
 
-        RecognitionPipeline pipeline = new RecognitionPipeline(audioCapture,
-                                                               wakeWordRecognizer,
-                                                               commandRecognizer,
-                                                               new ConsoleTranscriptPrinter(),
-                                                               intentMatcher,
-                                                               commandRouter,
-                                                               config.commandTimeoutMs(),
-                                                               config.bufferSize()
+        pipeline = new RecognitionPipeline(audioCapture,
+                                           wakeWordRecognizer,
+                                           commandRecognizer,
+                                           new ConsoleTranscriptPrinter(),
+                                           intentMatcher,
+                                           commandRouter,
+                                           config.commandTimeoutMs(),
+                                           config.bufferSize()
         );
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
@@ -93,6 +131,13 @@ public class AssistantRun {
         } catch (Exception e) {
             log.error("Application error", e);
             pipeline.stop();
+        }
+    }
+
+    public static void stopPipeline() {
+        if (pipeline != null) {
+            pipeline.stop();
+            log.info("Pipeline stopped by external request");
         }
     }
 }

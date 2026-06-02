@@ -1,0 +1,106 @@
+[
+    {
+        "id": "time_now",
+        "name": "What time is it",
+        "phrases": [
+            "what time is it",
+            "tell me the time",
+            "what's the current time",
+            "current time",
+            "what time is it now"
+        ],
+        "action": "time_now"
+    },
+    {
+        "id": "browser_001",
+        "name": "Open browser",
+        "phrases": [
+            "open browser",
+            "launch browser",
+            "open web browser"
+        ],
+        "action": "open_browser"
+    },
+    {
+        "id": "lock_001",
+        "name": "Lock screen",
+        "phrases": [
+            "lock the screen",
+            "lock screen",
+            "lock the desktop",
+            "lock the computer"
+        ],
+        "action": "lock_screen"
+    },
+    {
+        "id": "trash_001",
+        "name": "Empty trash",
+        "phrases": [
+            "empty the trash",
+            "empty trash",
+            "clear the recycle bin",
+            "delete everything from trash",
+            "clean the trash"
+        ],
+        "action": "empty_trash"
+    },
+    {
+        "id": "screenshot_001",
+        "name": "Take screenshot",
+        "phrases": [
+            "take a screenshot",
+            "capture screenshot",
+            "screenshot of the whole screen",
+            "capture the screen"
+        ],
+        "action": "take_screenshot"
+    },
+    {
+        "id": "music_001",
+        "name": "Play music",
+        "phrases": [
+            "play music",
+            "play a song",
+            "play track",
+            "start music",
+            "put on some music"
+        ],
+        "action": "play_music"
+    },
+    {
+        "id": "stop_music",
+        "name": "Stop music",
+        "phrases": [
+            "stop music",
+            "stop the music",
+            "stop playback",
+            "music stop",
+            "stop playing"
+        ],
+        "action": "stop_music"
+    },
+    {
+        "id": "shutdown",
+        "name": "Shut down computer",
+        "phrases": [
+            "shut down the computer",
+            "turn off the computer",
+            "power off the PC",
+            "shut down the PC",
+            "turn off the PC"
+        ],
+        "action": "shutdown"
+    },
+    {
+        "id": "cancel_shutdown",
+        "name": "Cancel shutdown",
+        "phrases": [
+            "cancel shutdown",
+            "don't shut down the computer",
+            "stop the shutdown",
+            "cancel the shutdown",
+            "I changed my mind"
+        ],
+        "action": "cancel_shutdown"
+    }
+]

@@ -1,0 +1,76 @@
+{
+  "wake_word_responses": [
+    "Listening",
+    "Yes, I'm listening",
+    "I'm here",
+    "Go ahead",
+    "I'm listening to you"
+  ],
+  "greeting_responses": [
+    "Assistant launched and ready to work",
+    "Voice assistant activated",
+    "I'm ready, listening for commands",
+    "Launch complete, awaiting voice commands"
+  ],
+  "lock_screen_responses": [
+    "Screen locked",
+    "Done, screen has been locked"
+  ],
+  "shutdown_responses": [
+    "Shutting down in 30 seconds",
+    "Computer will shut down in 30 seconds",
+    "Starting shutdown, you have 30 seconds"
+  ],
+  "cancel_shutdown_responses": [
+    "Shutdown cancelled",
+    "Shutdown command cancelled",
+    "Cancelling shutdown"
+  ],
+  "empty_trash_responses": [
+    "Trash emptied",
+    "Recycle bin cleared",
+    "Trash has been cleaned"
+  ],
+  "screenshot_responses": [
+    "Screenshot captured"
+  ],
+  "stop_music_responses": [
+    "Music stopped",
+    "Music turned off",
+    "Silence"
+  ],
+  "default_success_responses": [
+    "Command executed",
+    "Done",
+    "Completed",
+    "Finished"
+  ],
+  "track_prompt_responses": [
+    "Name the track",
+    "Which track should I play?",
+    "Please say the track name",
+    "What music would you like to play?"
+  ],
+  "track_playing_responses": [
+    "Playing %s",
+    "Now playing %s"
+  ],
+  "track_not_found_responses": [
+    "Couldn't find track %s",
+    "Track %s not found",
+    "Couldn't find %s in library",
+    "Song %s not detected"
+  ],
+  "timeout_responses": [
+    "Time's up, returning to standby mode",
+    "You've been silent too long, going to sleep",
+    "Timeout, waiting for wake word",
+    "Entering standby mode"
+  ],
+  "error_responses": [
+    "An error occurred: %s",
+    "Error: %s",
+    "Failed to execute: %s",
+    "Something went wrong: %s"
+  ]
+}

@@ -14,6 +14,7 @@ import io.github.closurebit.backend.stt.RecognitionResult;
 import io.github.closurebit.backend.stt.SpeechRecognizer;
 import io.github.closurebit.backend.stt.WakeWordRecognizer;
 import io.github.closurebit.frontend.ConsoleTranscriptPrinter;
+import io.github.closurebit.frontend.javafx.AssistantFxApp;
 
 
 public class RecognitionPipeline {
@@ -27,6 +28,8 @@ public class RecognitionPipeline {
     private final CommandRouter commandRouter;
     private final long commandModeTimeoutMs;
     private final int bufferSize;
+
+    private volatile boolean stopped = false;
 
     private volatile boolean running = true;
     private AssistantState state = AssistantState.WAITING_WAKE_WORD;
@@ -116,6 +119,8 @@ public class RecognitionPipeline {
 
             if (state == AssistantState.WAITING_WAKE_WORD) {
                 if (wakeWordRecognizer.accept(dataToProcess, dataLen)) {
+                    AssistantFxApp.notifyWakeWord();
+
                     printer.printWakeWordDetected();
                     wakeWordRecognizer.reset();
                     commandRecognizer.reset();
@@ -154,7 +159,11 @@ public class RecognitionPipeline {
                         continue;
                     }
 
+                    AssistantFxApp.notifyThinking();
+
                     commandRouter.execute(match);
+
+                    AssistantFxApp.notifySpeaking();
 
                     commandRecognizer.reset();
                     state = AssistantState.WAITING_WAKE_WORD;
@@ -205,6 +214,8 @@ public class RecognitionPipeline {
 
     public void stop() {
         try {
+            if (stopped) return;
+            stopped = true;
             running = false;
             audioCapture.stop();
             audioCapture.close();

@@ -42,3 +42,5 @@ dependency-reduced-pom.xml
 ### > 100 MB files in directory ###
 models/embeddings/model.onnx
 models/embeddings/tokenizer.json
+
+installer
